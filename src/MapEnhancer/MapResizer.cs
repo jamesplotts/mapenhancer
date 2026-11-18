@@ -88,12 +88,12 @@ public class MapResizer : PanelResizer, IPointerDownHandler, IEventSystemHandler
 		originalTextureHeight = mapWindow._renderTexture.height;
 		originalAntiAliasing = mapWindow._renderTexture.antiAliasing;
 		originalCameraAspect = mapCamera.aspect;
-		originalSize = window.InitialContentSize + new Vector2(48f, 48f);
+		originalSize = DefaultContentSize(window) + new Vector2(48f, 48f);
 		float num = MapEnhancer.Instance.Settings.WindowSizeMin / 800f;
 		defaultSize = new Vector2(originalSize.x * num, originalSize.y * num);
 		minSize = defaultSize;
 		aspect = originalSize.x / originalSize.y;
-		windowMargins = originalSize - window.InitialContentSize;
+		windowMargins = originalSize - DefaultContentSize(window);
 		base._windowRectTransform.sizeDelta = defaultSize;
 		Vector2 vector = defaultSize * 0.5f;
 		minSize = vector;
@@ -290,5 +290,16 @@ public class MapResizer : PanelResizer, IPointerDownHandler, IEventSystemHandler
 			Object.DestroyImmediate(notifier);
 		}
 		CleanupRenderTexture();
+	}
+
+	// 0.6.3 dropped Window.InitialContentSize: use the window's layout default, or its size now.
+	private static Vector2 DefaultContentSize(Window window)
+	{
+		WindowConfig? config = window._layoutConfig;
+		if (config.HasValue && !config.Value.IsAutoHeight)
+		{
+			return config.Value.DefaultSize;
+		}
+		return window.GetContentSize();
 	}
 }

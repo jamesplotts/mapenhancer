@@ -32,11 +32,11 @@ public sealed class CanvasCuller : MonoBehaviour
 		}
 		if (cachedFrame != Time.frameCount || cachedCamera != camera)
 		{
-			GeometryUtility.CalculateFrustumPlanes(camera, Planes);
+			System.Array.Copy(GeometryUtility.CalculateFrustumPlanes(camera), Planes, Planes.Length);
 			cachedFrame = Time.frameCount;
 			cachedCamera = camera;
 		}
-		canvas.enabled = GeometryUtility.TestPlanesAABB(Planes, new Bounds(transform.position, Vector3.one * (Mathf.Max(0f, radius) * 2f)));
+		canvas.enabled = InsideFrustum(transform.position, Mathf.Max(0f, radius));
 	}
 
 	private void OnDisable()
@@ -52,5 +52,21 @@ public sealed class CanvasCuller : MonoBehaviour
 	public void RequestUpdateCullingPosition()
 	{
 		cachedFrame = -1;
+	}
+
+	// GeometryUtility.TestPlanesAABB for a cube of half-size `half`, written out because the
+	// game's Unity only offers it with an overload the build's reference libraries can't resolve.
+	private static bool InsideFrustum(Vector3 center, float half)
+	{
+		foreach (Plane plane in Planes)
+		{
+			Vector3 n = plane.normal;
+			float reach = half * (Mathf.Abs(n.x) + Mathf.Abs(n.y) + Mathf.Abs(n.z));
+			if (plane.GetDistanceToPoint(center) < -reach)
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 }

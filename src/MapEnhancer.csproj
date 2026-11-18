@@ -21,6 +21,9 @@
     <Reference Include="UnityEngine.UI">
       <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.UI.dll</HintPath>
     </Reference>
+    <Reference Include="netstandard">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/netstandard.dll</HintPath>
+    </Reference>
     <Reference Include="Railroader" Publicize="true">
       <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Railroader.dll</HintPath>
     </Reference>

@@ -1,0 +1,16 @@
+{
+  "identifier": "vanguard/map-enhancer",
+  "version": "2.0.1",
+  "name": "Map Enhancer",
+  "author": "Vanguard; community contributors",
+  "license": "MIT",
+  "description": "Map controls, track colors, train details, junctions and turntables.",
+  "assemblies": [
+    "MapEnhancer.dll"
+  ],
+  "dependencies": {
+    "required": [
+      "rr/game ^0.6.0"
+    ]
+  }
+}

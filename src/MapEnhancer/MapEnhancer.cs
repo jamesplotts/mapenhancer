@@ -3039,7 +3039,7 @@ public class MapEnhancer : MonoBehaviour
 	{
 		//IL_0023: Unknown result type (might be due to invalid IL or missing references)
 		int num = 0;
-		foreach (KeyValuePair<string, SwitchDescriptor> @switch in TrackObjectManager.Instance._descriptors.switches)
+		foreach (KeyValuePair<string, SwitchDescriptor> @switch in TrackObjectManager.Instance._descriptors.Switches)
 		{
 			TrackNode node = @switch.Value.node;
 			if (node.isThrown)
@@ -3055,7 +3055,7 @@ public class MapEnhancer : MonoBehaviour
 	{
 		//IL_0023: Unknown result type (might be due to invalid IL or missing references)
 		int num = 0;
-		foreach (KeyValuePair<string, SwitchDescriptor> @switch in TrackObjectManager.Instance._descriptors.switches)
+		foreach (KeyValuePair<string, SwitchDescriptor> @switch in TrackObjectManager.Instance._descriptors.Switches)
 		{
 			TrackNode node = @switch.Value.node;
 			if (!node.isThrown)
@@ -3392,7 +3392,7 @@ public class MapEnhancer : MonoBehaviour
 		//IL_01f1: Unknown result type (might be due to invalid IL or missing references)
 		//IL_0211: Unknown result type (might be due to invalid IL or missing references)
 		Loader.LogDebug("CreateSwitches");
-		if (JunctionsMainline == null || JunctionsBranch == null || JunctionMarker.junctionMarkerPrefabL == null || JunctionMarker.junctionMarkerPrefabR == null || TrackObjectManager.Instance == null || TrackObjectManager.Instance._descriptors.switches == null)
+		if (JunctionsMainline == null || JunctionsBranch == null || JunctionMarker.junctionMarkerPrefabL == null || JunctionMarker.junctionMarkerPrefabR == null || TrackObjectManager.Instance == null || TrackObjectManager.Instance._descriptors.Switches == null)
 		{
 			return;
 		}
@@ -3404,7 +3404,7 @@ public class MapEnhancer : MonoBehaviour
 			}
 		}
 		junctionMarkers.Clear();
-		if (TrackObjectManager.Instance._descriptors.switches.Count == 0)
+		if (TrackObjectManager.Instance._descriptors.Switches.Count == 0)
 		{
 			return;
 		}
@@ -3413,7 +3413,7 @@ public class MapEnhancer : MonoBehaviour
 			UnityEngine.Object.Destroy(junctionMarker2.JunctionMarker);
 		}
 		junctionMarkers.Clear();
-		foreach (KeyValuePair<string, SwitchDescriptor> @switch in TrackObjectManager.Instance._descriptors.switches)
+		foreach (KeyValuePair<string, SwitchDescriptor> @switch in TrackObjectManager.Instance._descriptors.Switches)
 		{
 			SwitchDescriptor value = @switch.Value;
 			TrackNode node = value.node;
@@ -3663,7 +3663,7 @@ public class MapEnhancer : MonoBehaviour
 			Loader.Log("Failed reading icon '" + fileName + "': " + ex.Message);
 			return null;
 		}
-		if (!texture2D.LoadImage(data))
+		if (!LoadImage(texture2D, data))
 		{
 			Loader.Log("Unable to decode icon PNG '" + fileName + "'");
 			return null;
@@ -3674,6 +3674,15 @@ public class MapEnhancer : MonoBehaviour
 		OwnedAssets.Add(texture2D);
 		OwnedAssets.Add(sprite);
 		return sprite;
+	}
+
+	// Texture2D.LoadImage by reflection: the build's reference libraries can't resolve the
+	// game's Unity overloads of it.
+	private static readonly System.Reflection.MethodInfo LoadImageMethod = Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule")?.GetMethod("LoadImage", new Type[] { typeof(Texture2D), typeof(byte[]), typeof(bool) });
+
+	private static bool LoadImage(Texture2D texture, byte[] data)
+	{
+		return LoadImageMethod != null && (bool)LoadImageMethod.Invoke(null, new object[] { texture, data, false });
 	}
 
 	private void GatherTraincarMarkers()
