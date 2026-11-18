@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MapEnhancer</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net472</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.CoreModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.UIModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.UI.dll</HintPath>
+    </Reference>
+    <Reference Include="Railroader" Publicize="true">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Railroader.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Unity.TextMeshPro.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Core">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/System.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="KeyValue.Runtime">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/KeyValue.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.PhysicsModule.dll</HintPath>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>../../../Downloads/RailroaderMods/removed/MapEnhancer-2.0.0-vanguard/0Harmony.dll</HintPath>
+    </Reference>
+    <Reference Include="Railroader.Modding">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Railroader.Modding.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.IMGUIModule.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.RenderPipelines.Universal.Runtime">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Unity.RenderPipelines.Universal.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="Unity.InputSystem">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Unity.InputSystem.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.TextRenderingModule.dll</HintPath>
+    </Reference>
+    <Reference Include="Core">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Core.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.ImageConversionModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.InputLegacyModule.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
