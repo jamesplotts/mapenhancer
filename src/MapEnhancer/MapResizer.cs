@@ -64,7 +64,7 @@ public class MapResizer : PanelResizer, IPointerDownHandler, IEventSystemHandler
 
 	private void Awake()
 	{
-		Awake();
+		base.Awake();
 		window = GetComponentInParent<Window>();
 		mapWindow = GetComponentInParent<MapWindow>();
 		mapCamera = MapBuilder.Shared.mapCamera;

@@ -13,6 +13,11 @@ For personal use; see LICENSE (MIT, Michael Richer a.k.a. Vanguard).
 - `Window.InitialContentSize` is gone. The map resizer now uses the window's layout default
   size (`_layoutConfig.DefaultSize`), or its current size.
 
+Decompiling lost one `base.`: `MapResizer.Awake` must call `PanelResizer.Awake` (private in the
+game), but came out as a bare `Awake()`, which recompiled into endless recursion and froze the
+game when the map opened. Fixed to `base.Awake()`; the rebuilt IL's call and field targets were
+checked against the original DLL's.
+
 Build-only changes: `Texture2D.LoadImage` is called by reflection and the canvas culler's
 frustum test is written out, because the game's Unity overloads of both take spans the .NET
 Framework reference libraries can't resolve.
