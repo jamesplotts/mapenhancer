@@ -2407,6 +2407,7 @@ public class MapEnhancer : MonoBehaviour
 			ComputeSegmentGrades();
 			GatherGradeMarkers();
 			Rebuild();
+			WatchTrackGroups();
 			resizer = MapResizer.Create();
 			OnSettingsChanged();
 			if (MapWindow.instance._window.IsShown)
@@ -2424,6 +2425,7 @@ public class MapEnhancer : MonoBehaviour
 	private void OnMapWillUnload(MapWillUnloadEvent evt)
 	{
 		Loader.LogDebug("OnMapWillUnload");
+		UnwatchTrackGroups();
 		MapState = MapStates.MAPUNLOADING;
 		_mapLoadPending = false;
 		_visualRefreshPending = false;
@@ -3382,6 +3384,48 @@ public class MapEnhancer : MonoBehaviour
 		}
 	}
 
+	// 0.6.3 builds switch descriptors for track in disabled groups too (areas not opened yet),
+	// which the map doesn't draw. Mark a switch only when its three legs are in enabled groups.
+	private static bool SwitchIsOnMap(TrackNode node)
+	{
+		Graph shared = Graph.Shared;
+		if (shared == null)
+		{
+			return true;
+		}
+		return shared.SegmentsConnectedTo(node).Count((TrackSegment segment) => segment.GroupEnabled) >= 3;
+	}
+
+	// Redraw the markers when an area opens or closes.
+	private Graph? _groupGraph;
+
+	private void WatchTrackGroups()
+	{
+		UnwatchTrackGroups();
+		_groupGraph = Graph.Shared;
+		if (_groupGraph != null)
+		{
+			_groupGraph.GroupEnabledDidChange += OnGroupEnabledDidChange;
+		}
+	}
+
+	private void UnwatchTrackGroups()
+	{
+		if (_groupGraph != null)
+		{
+			_groupGraph.GroupEnabledDidChange -= OnGroupEnabledDidChange;
+		}
+		_groupGraph = null;
+	}
+
+	private void OnGroupEnabledDidChange(string groupId, bool enabled)
+	{
+		if (MapState == MapStates.MAPLOADED)
+		{
+			CreateSwitches();
+		}
+	}
+
 	private void CreateSwitches()
 	{
 		//IL_0130: Unknown result type (might be due to invalid IL or missing references)
@@ -3417,6 +3461,10 @@ public class MapEnhancer : MonoBehaviour
 		{
 			SwitchDescriptor value = @switch.Value;
 			TrackNode node = value.node;
+			if (!SwitchIsOnMap(node))
+			{
+				continue;
+			}
 			GameObject gameObject = new GameObject("JunctionMarker (" + node.id + ")");
 			gameObject.SetActive(value: false);
 			if (mainlineSwitches.Contains(node.id))
