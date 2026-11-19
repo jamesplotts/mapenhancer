@@ -1,5 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Local paths, not committed. Copy Paths.user.example to Paths.user first. -->
+  <Import Project="../Paths.user" Condition="Exists('../Paths.user')" />
+
   <PropertyGroup>
+    <Version>2.1.0</Version>
+    <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(GameDir)/Railroader_Data/Managed</GameManagedDir>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AssemblyName>MapEnhancer</AssemblyName>
     <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
     <TargetFramework>net472</TargetFramework>
@@ -13,65 +19,101 @@
   <ItemGroup />
   <ItemGroup>
     <Reference Include="UnityEngine.CoreModule">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.CoreModule.dll</HintPath>
+      <HintPath>$(GameManagedDir)/UnityEngine.CoreModule.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.UIModule">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.UIModule.dll</HintPath>
+      <HintPath>$(GameManagedDir)/UnityEngine.UIModule.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.UI">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.UI.dll</HintPath>
+      <HintPath>$(GameManagedDir)/UnityEngine.UI.dll</HintPath>
     </Reference>
     <Reference Include="netstandard">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/netstandard.dll</HintPath>
+      <HintPath>$(GameManagedDir)/netstandard.dll</HintPath>
     </Reference>
     <Reference Include="Railroader" Publicize="true">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Railroader.dll</HintPath>
+      <HintPath>$(GameManagedDir)/Railroader.dll</HintPath>
     </Reference>
     <Reference Include="Unity.TextMeshPro">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Unity.TextMeshPro.dll</HintPath>
+      <HintPath>$(GameManagedDir)/Unity.TextMeshPro.dll</HintPath>
     </Reference>
     <Reference Include="System.Core">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/System.Core.dll</HintPath>
+      <HintPath>$(GameManagedDir)/System.Core.dll</HintPath>
     </Reference>
     <Reference Include="KeyValue.Runtime">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/KeyValue.Runtime.dll</HintPath>
+      <HintPath>$(GameManagedDir)/KeyValue.Runtime.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.PhysicsModule">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.PhysicsModule.dll</HintPath>
-    </Reference>
-    <Reference Include="0Harmony">
-      <HintPath>../../../Downloads/RailroaderMods/removed/MapEnhancer-2.0.0-vanguard/0Harmony.dll</HintPath>
+      <HintPath>$(GameManagedDir)/UnityEngine.PhysicsModule.dll</HintPath>
     </Reference>
     <Reference Include="Railroader.Modding">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Railroader.Modding.dll</HintPath>
+      <HintPath>$(GameManagedDir)/Railroader.Modding.dll</HintPath>
     </Reference>
     <Reference Include="Newtonsoft.Json">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Newtonsoft.Json.dll</HintPath>
+      <HintPath>$(GameManagedDir)/Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.IMGUIModule">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.IMGUIModule.dll</HintPath>
+      <HintPath>$(GameManagedDir)/UnityEngine.IMGUIModule.dll</HintPath>
     </Reference>
     <Reference Include="Unity.RenderPipelines.Universal.Runtime">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Unity.RenderPipelines.Universal.Runtime.dll</HintPath>
+      <HintPath>$(GameManagedDir)/Unity.RenderPipelines.Universal.Runtime.dll</HintPath>
     </Reference>
     <Reference Include="Unity.InputSystem">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Unity.InputSystem.dll</HintPath>
+      <HintPath>$(GameManagedDir)/Unity.InputSystem.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.TextRenderingModule">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.TextRenderingModule.dll</HintPath>
+      <HintPath>$(GameManagedDir)/UnityEngine.TextRenderingModule.dll</HintPath>
     </Reference>
     <Reference Include="Core">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/Core.dll</HintPath>
+      <HintPath>$(GameManagedDir)/Core.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.ImageConversionModule">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.ImageConversionModule.dll</HintPath>
+      <HintPath>$(GameManagedDir)/UnityEngine.ImageConversionModule.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.InputLegacyModule">
-      <HintPath>../../../.local/share/Steam/steamapps/common/Railroader/Railroader_Data/Managed/UnityEngine.InputLegacyModule.dll</HintPath>
+      <HintPath>$(GameManagedDir)/UnityEngine.InputLegacyModule.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <!-- 0Harmony.dll ships beside MapEnhancer.dll, as in Map Enhancer 2.0.0. -->
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
     <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(GameManagedDir)/Railroader.Modding.dll')"
+           Text="Railroader DLLs not found in '$(GameManagedDir)'. Copy Paths.user.example to Paths.user and set GameDir." />
+  </Target>
+
+  <!-- Info.json in the source has __VERSION__; write the real one next to the DLL. -->
+  <Target Name="RenderManifest" AfterTargets="Build">
+    <PropertyGroup>
+      <ManifestText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../Info.json').Replace('__VERSION__', '$(Version)'))</ManifestText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(OutDir)Info.json" Lines="$(ManifestText)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <ItemGroup>
+    <PackFile Include="$(OutDir)MapEnhancer.dll;$(OutDir)0Harmony.dll;$(OutDir)Info.json" />
+    <PackFile Include="../arrow.png;../flare.png;../level-crossing.png;../traincar.png;../spawn-points.json" />
+    <PackFile Include="../README.md;../LICENSE;../THIRD-PARTY-NOTICES.txt" />
+  </ItemGroup>
+
+  <!-- Debug: copy the mod into the game's Mods folder (ModsDir in Paths.user). -->
+  <Target Name="Deploy" AfterTargets="RenderManifest" Condition="'$(Configuration)' == 'Debug' AND '$(ModsDir)' != '' AND '$(Deploy)' != 'false'">
+    <Copy SourceFiles="@(PackFile)" DestinationFolder="$(ModsDir)/MapEnhancer" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Map Enhancer deployed to $(ModsDir)/MapEnhancer" />
+  </Target>
+
+  <!-- Release: bin/MapEnhancer_<version>.zip, holding MapEnhancer/. -->
+  <Target Name="PackageRelease" AfterTargets="RenderManifest" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup>
+      <PackRoot>$(MSBuildProjectDirectory)/../bin/</PackRoot>
+    </PropertyGroup>
+    <RemoveDir Directories="$(PackRoot)stage" />
+    <Copy SourceFiles="@(PackFile)" DestinationFolder="$(PackRoot)stage/MapEnhancer/" />
+    <Delete Files="$(PackRoot)MapEnhancer_$(Version).zip" />
+    <ZipDirectory SourceDirectory="$(PackRoot)stage" DestinationFile="$(PackRoot)MapEnhancer_$(Version).zip" />
+    <Message Importance="high" Text="Map Enhancer release: $(PackRoot)MapEnhancer_$(Version).zip" />
+  </Target>
 </Project>

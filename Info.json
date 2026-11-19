@@ -1,10 +1,10 @@
 {
-  "identifier": "vanguard/map-enhancer",
-  "version": "2.0.1",
+  "identifier": "jamesplotts/map-enhancer",
+  "version": "__VERSION__",
   "name": "Map Enhancer",
-  "author": "Vanguard; community contributors",
+  "author": "Vanguard; updated by jamesplotts",
   "license": "MIT",
-  "description": "Map controls, track colors, train details, junctions and turntables.",
+  "description": "Map controls, track colors, train details, junctions and turntables. Vanguard's MIT-licensed Map Enhancer, kept working on Railroader 0.6.3.",
   "assemblies": [
     "MapEnhancer.dll"
   ],
