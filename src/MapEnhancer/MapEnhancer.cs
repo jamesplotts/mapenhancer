@@ -2513,6 +2513,7 @@ public class MapEnhancer : MonoBehaviour
 		Junctions?.SetActive(shown);
 		if (shown)
 		{
+			EnsureTurntableMarkers();
 			if (mapSettings == null)
 			{
 				CreateMapSettings();
@@ -3594,31 +3595,32 @@ public class MapEnhancer : MonoBehaviour
 	private static void CreateTurntablePrefab()
 	{
 		float num = 2f;
-		Texture2D texture2D = new Texture2D(128, 128, TextureFormat.RGBA32, mipChain: false);
-		Color[] array = new Color[16384];
+		Texture2D texture2D = new Texture2D(256, 256, TextureFormat.RGBA32, mipChain: false);
+		Color[] array = new Color[65536];
 		Color turntableMarkerColor = Loader.Settings.TurntableMarkerColor;
 		if (turntableMarkerColor.a < 0.2f)
 		{
 			turntableMarkerColor.a = 1f;
 		}
-		for (int i = 0; i < 128; i++)
+		for (int i = 0; i < 256; i++)
 		{
-			for (int j = 0; j < 128; j++)
+			for (int j = 0; j < 256; j++)
 			{
-				float num2 = ((float)j - 64f) / 64f;
-				float num3 = ((float)i - 64f) / 64f;
+				float num2 = ((float)j - 128f) / 128f;
+				float num3 = ((float)i - 128f) / 128f;
 				float num4 = Mathf.Sqrt(num2 * num2 + num3 * num3);
-				if (num4 < 0.9f)
+				// The pit: a light fill inside a solid rim.
+				if (num4 < 0.96f)
 				{
-					array[i * 128 + j] = new Color(turntableMarkerColor.r, turntableMarkerColor.g, turntableMarkerColor.b, turntableMarkerColor.a * 0.75f);
+					array[i * 256 + j] = new Color(turntableMarkerColor.r, turntableMarkerColor.g, turntableMarkerColor.b, turntableMarkerColor.a * 0.35f);
 				}
 				else if (num4 < 1f)
 				{
-					array[i * 128 + j] = new Color(turntableMarkerColor.r * 0.6f, turntableMarkerColor.g * 0.6f, turntableMarkerColor.b * 0.6f, turntableMarkerColor.a * 0.9f);
+					array[i * 256 + j] = new Color(turntableMarkerColor.r * 0.75f, turntableMarkerColor.g * 0.75f, turntableMarkerColor.b * 0.75f, 1f);
 				}
 				else
 				{
-					array[i * 128 + j] = Color.clear;
+					array[i * 256 + j] = Color.clear;
 				}
 			}
 		}
@@ -3891,133 +3893,135 @@ public class MapEnhancer : MonoBehaviour
 		Instance._ownedFlareIcons[flare] = mapIcon;
 	}
 
+	// Markers by turntable, from the track itself (Graph.Turntables), so a turntable gets its circle
+	// whether or not its model and controls are built yet. Runs whenever the map opens too, as
+	// turntables can come and go with track groups.
+	private static readonly Dictionary<Turntable, MapIcon> _turntableMarkers = new Dictionary<Turntable, MapIcon>();
+
+	private static int _loggedTurntables = -1;
+
 	private void GatherTurntables()
 	{
-		_turntableHelpers.Clear();
-		TurntableController[] array = UnityEngine.Object.FindObjectsByType<TurntableController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-		Loader.Log($"Found {array.Length} turntable(s) in scene");
-		TurntableController[] array2 = array;
-		foreach (TurntableController turntableController in array2)
+		DestroyTurntableMarkers();
+		EnsureTurntableMarkers();
+	}
+
+	private void EnsureTurntableMarkers()
+	{
+		Graph graph = Graph.Shared;
+		if (Turntables == null || graph == null)
 		{
-			if (!(turntableController == null) && turntableController.turntable != null && turntableController.isActiveAndEnabled)
+			return;
+		}
+		List<Turntable> all = graph.Turntables.Where((Turntable t) => t != null).ToList();
+		foreach (Turntable gone in _turntableMarkers.Keys.Where((Turntable t) => !all.Contains(t) || _turntableMarkers[t] == null).ToList())
+		{
+			if (_turntableMarkers[gone] != null)
 			{
-				TurntableHelper turntableHelper = turntableController.GetComponent<TurntableHelper>();
-				if (turntableHelper == null)
+				UnityEngine.Object.Destroy(_turntableMarkers[gone].gameObject);
+			}
+			_turntableMarkers.Remove(gone);
+		}
+		foreach (Turntable turntable in all)
+		{
+			if (!_turntableMarkers.ContainsKey(turntable))
+			{
+				MapIcon icon = AddTurntableMarker(turntable);
+				if (icon != null)
 				{
-					turntableHelper = turntableController.gameObject.AddComponent<TurntableHelper>();
+					_turntableMarkers[turntable] = icon;
 				}
-				turntableHelper.EnsureInitialized();
-				turntableHelper.OnRotationComplete = () =>
-				{
-					Instance?.RefreshMapAfterTurntableRotation();
-				};
-				_turntableHelpers.Add(turntableHelper);
 			}
 		}
-		if (_turntableHelpers.Count > 0)
+		if (_loggedTurntables != all.Count)
 		{
-			StartCoroutine(AddTurntableMarkersNextFrame());
+			_loggedTurntables = all.Count;
+			int controllers = UnityEngine.Object.FindObjectsByType<TurntableController>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
+			Loader.Log($"Turntables on the track: {all.Count} ({string.Join(", ", all.Select((Turntable t) => t.id))}); {_turntableMarkers.Count} marked; {controllers} turntable control(s) built");
 		}
 	}
 
-	private IEnumerator AddTurntableMarkersNextFrame()
+	// The helper that turns a turntable, on its controller, once the game has built one.
+	private static TurntableHelper? HelperFor(Turntable turntable)
 	{
-		int frameCount = 0;
-		while (frameCount < 120)
+		TurntableController controller = Graph.Shared?.TurntableControllerForId(turntable.id);
+		if (controller == null)
 		{
-			yield return null;
-			frameCount++;
-			foreach (TurntableHelper turntableHelper2 in _turntableHelpers)
-			{
-				turntableHelper2?.EnsureInitialized();
-			}
-			if (_turntableHelpers.All((TurntableHelper h) => h != null && h.IsInitialized))
-			{
-				Loader.Log($"All {_turntableHelpers.Count} turntable helper(s) initialized after {frameCount} frame(s)");
-				break;
-			}
-			if (frameCount % 5 == 0)
-			{
-				int num = Enumerable.Count(_turntableHelpers, (TurntableHelper h) => h != null && h.IsInitialized);
-				Loader.Log($"Frame {frameCount}: {num}/{_turntableHelpers.Count} turntable(s) initialized");
-			}
+			controller = UnityEngine.Object.FindObjectsByType<TurntableController>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+				.FirstOrDefault((TurntableController c) => c != null && (c.turntable == turntable || c.turntableId == turntable.id));
 		}
-		for (int num2 = 0; num2 < _turntableHelpers.Count; num2++)
+		if (controller == null)
 		{
-			TurntableHelper turntableHelper = _turntableHelpers[num2];
-			if (turntableHelper == null)
-			{
-				Loader.Log($"ERROR: Turntable helper #{num2} is null");
-			}
-			else if (!turntableHelper.IsInitialized)
-			{
-				Loader.Log($"ERROR: Turntable helper #{num2} failed to initialize after {120} frames");
-			}
+			Loader.Log("Turntable " + turntable.id + " has no controls built in the game, so it can't be turned from the map.");
+			return null;
 		}
-		int num3 = 0;
-		foreach (TurntableHelper turntableHelper3 in _turntableHelpers)
+		TurntableHelper helper = controller.GetComponent<TurntableHelper>();
+		if (helper == null)
 		{
-			if (turntableHelper3 != null && turntableHelper3.IsInitialized && turntableHelper3.Controller != null && turntableHelper3.Controller.turntable != null)
+			helper = controller.gameObject.AddComponent<TurntableHelper>();
+			helper.OnRotationComplete = () =>
 			{
-				Vector3 vector = WorldTransformer.GameToWorld(turntableHelper3.Controller.turntable.Position);
-				AddTurntableMarker(turntableHelper3, turntableHelper3.Controller);
-				num3++;
-				Loader.Log($"Created marker for turntable at ({vector.x:F2}, {vector.y:F2}, {vector.z:F2})");
-			}
+				Instance?.RefreshMapAfterTurntableRotation();
+			};
+			_turntableHelpers.Add(helper);
 		}
-		Loader.Log($"Successfully created {num3}/{_turntableHelpers.Count} turntable marker(s)");
-		if (num3 < _turntableHelpers.Count)
-		{
-			Loader.Log($"WARNING: {_turntableHelpers.Count - num3} turntable marker(s) failed to create");
-		}
+		helper.EnsureInitialized();
+		return helper;
 	}
 
 	private void DestroyTurntableMarkers()
 	{
-		foreach (TurntableHelper turntableHelper in _turntableHelpers)
+		foreach (MapIcon icon in _turntableMarkers.Values)
 		{
-			if (turntableHelper != null && turntableHelper.Controller != null)
+			if (icon != null)
 			{
-				MapIcon componentInChildren = turntableHelper.Controller.GetComponentInChildren<MapIcon>();
-				if ((bool)componentInChildren)
-				{
-					UnityEngine.Object.DestroyImmediate(componentInChildren.gameObject);
-				}
+				UnityEngine.Object.Destroy(icon.gameObject);
 			}
 		}
+		_turntableMarkers.Clear();
 		_turntableHelpers.Clear();
 	}
 
-	internal static void AddTurntableMarker(TurntableHelper helper, TurntableController controller)
+	internal static MapIcon? AddTurntableMarker(Turntable turntable)
 	{
-		if (helper == null || controller == null || controller.turntable == null)
+		if (turntable == null)
 		{
-			Loader.LogDebug("AddTurntableMarker: Invalid helper or controller");
-			return;
+			return null;
 		}
 		MapIcon mapIcon = turntablePrefab;
 		if (mapIcon == null || Instance == null || Instance.Turntables == null)
 		{
-			return;
+			return null;
 		}
 		MapIcon mapIcon2 = UnityEngine.Object.Instantiate(mapIcon, Instance.Turntables.transform);
-		Vector3 position = controller.turntable.Position;
-		mapIcon2.transform.position = WorldTransformer.GameToWorld(position) + Vector3.up * 2500f;
+		mapIcon2.transform.position = WorldTransformer.GameToWorld(turntable.Position) + Vector3.up * 2500f;
 		mapIcon2.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
 		mapIcon2.SetText("");
 		mapIcon2.gameObject.AddComponent<TurntableIconScaleOverride>();
-		Image componentInChildren = mapIcon2.GetComponentInChildren<Image>();
-		if (componentInChildren != null)
-		{
-			componentInChildren.enabled = Loader.Settings.ShowTurntableMarkers;
-		}
 		RectTransform component = mapIcon2.GetComponent<RectTransform>();
 		if (component != null)
 		{
 			component.sizeDelta = new Vector2(300f, 300f);
 		}
+		Image ring = mapIcon2.GetComponentInChildren<Image>();
+		if (ring != null)
+		{
+			// The pit, to scale: the icon is held at half size and the image at twice that, so a
+			// canvas unit is a meter. As wide as the bridge, which the map draws across it.
+			float diameter = turntable.radius * 2f;
+			RectTransform ringRect = ring.rectTransform;
+			ringRect.anchorMin = ringRect.anchorMax = ringRect.pivot = new Vector2(0.5f, 0.5f);
+			ringRect.sizeDelta = new Vector2(diameter, diameter);
+			ring.enabled = Loader.Settings.ShowTurntableMarkers;
+			mapIcon2.gameObject.AddComponent<TurntableBridgeMarker>().Init(turntable, ring);
+		}
 		mapIcon2.OnClick = () =>
 		{
+			TurntableHelper? helper = HelperFor(turntable);
+			if (helper == null)
+			{
+				return;
+			}
 			if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
 			{
 				ShowTurntable180Control(helper);
@@ -4028,6 +4032,85 @@ public class MapEnhancer : MonoBehaviour
 				ShowTurntableControl(helper, clockwise);
 			}
 		};
+		return mapIcon2;
+	}
+
+	// Keeps the map's own drawing of the bridge (the track across the circle) turned the way the
+	// turntable is: redraws the map every half second while it turns, and once more when it stops,
+	// however it was turned (from the map or by the lever). Hides the circle with the setting.
+	private sealed class TurntableBridgeMarker : MonoBehaviour
+	{
+		private const float RedrawEvery = 0.5f;
+
+		private Turntable? _turntable;
+		private Image? _ring;
+		private float _drawnAngle;
+		private float _nextRedraw;
+		private bool _turning;
+
+		// Sizes the circle to the bridge's length as it comes out on the map, measured in the world
+		// (the icon's scaling isn't a fixed number of meters per unit), and keeps it so.
+		private readonly Vector3[] _corners = new Vector3[4];
+
+		private void FitRing()
+		{
+			if (_ring == null || _turntable == null)
+			{
+				return;
+			}
+			RectTransform rect = _ring.rectTransform;
+			rect.GetWorldCorners(_corners);
+			Vector3 across = _corners[3] - _corners[0];
+			across.y = 0f;
+			float width = across.magnitude;
+			float want = _turntable.radius * 2f;
+			if (width < 0.001f || Mathf.Abs(width - want) < want * 0.01f)
+			{
+				return;
+			}
+			rect.sizeDelta *= want / width;
+		}
+
+		public void Init(Turntable turntable, Image ring)
+		{
+			_turntable = turntable;
+			_ring = ring;
+			_drawnAngle = turntable.Angle;
+		}
+
+		private void LateUpdate()
+		{
+			if (_turntable == null)
+			{
+				return;
+			}
+			bool show = Loader.Settings.ShowTurntableMarkers;
+			if (_ring != null && _ring.enabled != show)
+			{
+				_ring.enabled = show;
+			}
+			FitRing();
+			// With the map closed, leave it: the angle still differs when it opens, and it's redrawn then.
+			if (Mathf.Abs(Mathf.DeltaAngle(_turntable.Angle, _drawnAngle)) < 0.05f || MapWindow.instance == null || !MapWindow.instance._window.IsShown)
+			{
+				return;
+			}
+			bool stopped = _turntable.StopIndex.HasValue;
+			if (!stopped)
+			{
+				_turning = true;
+			}
+			if ((stopped && _turning) || Time.unscaledTime >= _nextRedraw)
+			{
+				_nextRedraw = Time.unscaledTime + RedrawEvery;
+				_drawnAngle = _turntable.Angle;
+				if (stopped)
+				{
+					_turning = false;
+				}
+				Instance?.RefreshMapAfterTurntableRotation();
+			}
+		}
 	}
 
 	private static void ShowTurntableControl(TurntableHelper helper, bool clockwise)
@@ -4042,10 +4125,6 @@ public class MapEnhancer : MonoBehaviour
 			{
 				Loader.LogDebug("Turntable control is disabled in settings. Enable it in the mod settings to rotate turntables.");
 			}
-			else if (!Input.GetKey(KeyCode.LeftControl) && !Input.GetKey(KeyCode.RightControl) && !Input.GetKey(KeyCode.LeftAlt) && !Input.GetKey(KeyCode.RightAlt))
-			{
-				Loader.LogDebug("Turntable controls: Ctrl+Click = clockwise, Alt+Click = counterclockwise, Shift+Click = 180°. Plain click shows this hint only.");
-			}
 			else if (helper.ActiveTrackIndexes.Count == 0)
 			{
 				Loader.LogDebug("No active tracks connected to turntable");
@@ -4053,7 +4132,7 @@ public class MapEnhancer : MonoBehaviour
 			else if (clockwise ? helper.RotateClockwise() : helper.RotateCounterClockwise())
 			{
 				string text = (clockwise ? "clockwise" : "counterclockwise");
-				Loader.LogDebug("Rotating turntable " + text + ". Hold Ctrl+Click for clockwise, Alt+Click for counterclockwise, or Shift+Click for 180° rotation");
+				Loader.LogDebug("Rotating turntable " + text + " to the next track. Click = clockwise, Alt+Click = counterclockwise, Shift+Click = 180°");
 			}
 		}
 	}

@@ -13,13 +13,17 @@ All of it is set in the mod's settings window, as in 2.0.0:
 
 - A resizable map window, with wider zoom limits.
 - Track colored by type (mainline, branch, industrial, passenger), with unavailable and unreachable track marked, and industry areas shaded.
-- Junction markers on switches, turntable markers (and turntable control), and road crossing markers.
+- Junction markers on switches, turntable circles you can click to turn the turntable, and road crossing markers.
 - The grade under the pointer, and an optional grade color overlay.
 - Train details on hover: crew, cars and tons, fuel, cargo, destinations, and a tooltip for each car.
 - Car flares, and optional modded spawn points.
 
 ## Changes
 
+- **2.2.0**:
+  - Turntables show on the map again: a circle over each pit, as wide as the bridge, with the map's bridge track across it. They were looked for once at startup, before the game builds its turntables, so none were found; now they come from the track itself and are checked each time the map opens.
+  - The bridge line turns on the map with the turntable, whether it's turned from the map or by its lever.
+  - A plain click on a turntable's circle turns it to the next track clockwise. Alt+click goes the other way, Shift+click turns it 180°. (Ctrl+click was needed before, and a plain click did nothing.)
 - **2.1.0** (for Railroader 0.6.3):
   - Saves load again. 0.6.3 changed how the game stores its switches (`TrackObjectManager._descriptors` became a `TrackDescriptorSet`), and the map-load error stopped the game's own map-load handlers, so saves wouldn't load. Map Enhancer reads the new `Switches` list.
   - The map window resizes again. 0.6.3 removed `Window.InitialContentSize`; the resizer uses the window's default layout size instead.

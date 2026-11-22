@@ -260,7 +260,7 @@ public static class Loader
 				using (new GUILayout.HorizontalScope())
 				{
 					GUILayout.Space(20f);
-					bool flag4 = GUILayout.Toggle(Settings.ShowTurntableMarkers, "Show Turntable Markers (Ctrl+Click = Clockwise, Alt+Click = Counterclockwise, Shift+Click = 180°)");
+					bool flag4 = GUILayout.Toggle(Settings.ShowTurntableMarkers, "Show Turntable Markers (Click = next track clockwise, Alt+Click = counterclockwise, Shift+Click = 180°)");
 					if (Settings.ShowTurntableMarkers != flag4)
 					{
 						Settings.ShowTurntableMarkers = flag4;
