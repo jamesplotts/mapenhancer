@@ -1,7 +1,8 @@
 # Map Enhancer
 
 Source: https://github.com/jamesplotts/mapenhancer
-Download: https://www.nexusmods.com/railroader/mods/2352 (or the GitHub releases)
+Download: https://github.com/jamesplotts/mapenhancer/releases
+Mod Catalog: https://jamesplotts.github.io/railroader-mods/#mod=mapenhancer
 
 Vanguard's Map Enhancer for Railroader, kept working on Railroader 0.6.3. This is the MIT-licensed Map Enhancer (2.0.0, the port to the game's 0.6 mod loader), with fixes for the changes in 0.6.3. The mod is Vanguard's work; the 0.6.3 fixes are by jamesplotts.
 
