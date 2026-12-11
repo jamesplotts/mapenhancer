@@ -3,7 +3,7 @@
   <Import Project="../Paths.user" Condition="Exists('../Paths.user')" />
 
   <PropertyGroup>
-    <Version>2.2.0</Version>
+    <Version>2.2.1</Version>
     <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(GameDir)/Railroader_Data/Managed</GameManagedDir>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AssemblyName>MapEnhancer</AssemblyName>

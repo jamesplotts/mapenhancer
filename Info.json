@@ -3,6 +3,7 @@
   "version": "__VERSION__",
   "name": "Map Enhancer",
   "author": "Vanguard; updated by jamesplotts",
+  "url": "https://github.com/jamesplotts/mapenhancer",
   "license": "MIT",
   "description": "Map controls, track colors, train details, junctions and turntables. Vanguard's MIT-licensed Map Enhancer, kept working on Railroader 0.6.3.",
   "assemblies": [
