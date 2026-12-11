@@ -1,5 +1,7 @@
 # Map Enhancer
 
+**Download:** [railroadermods.com/mod/mapenhancer](https://railroadermods.com/mod/mapenhancer) (virus-scanned releases), or install and keep it updated with the [Switchyard mod manager](https://github.com/jamesplotts/switchyard).
+
 Source: https://github.com/jamesplotts/mapenhancer
 Download: https://github.com/jamesplotts/mapenhancer/releases
 Mod Catalog: https://jamesplotts.github.io/railroader-mods/#mod=mapenhancer
