@@ -33,6 +33,8 @@ public static class Loader
 
 		public bool DoubleClick;
 
+		public bool RightClickJumpCamera = true;
+
 		public float FlareScale = 0.6f;
 
 		public float JunctionMarkerScale = 0.6f;
@@ -238,6 +240,15 @@ public static class Loader
 				if (Settings.DoubleClick != flag2)
 				{
 					Settings.DoubleClick = flag2;
+					flag = true;
+				}
+			}
+			using (new GUILayout.HorizontalScope())
+			{
+				bool rightClickJump = GUILayout.Toggle(Settings.RightClickJumpCamera, "Right-Click Map to Jump Camera");
+				if (Settings.RightClickJumpCamera != rightClickJump)
+				{
+					Settings.RightClickJumpCamera = rightClickJump;
 					flag = true;
 				}
 			}
@@ -744,6 +755,7 @@ public static class Loader
 				keyCode = KeyCode.Z
 			};
 			Settings.DoubleClick = false;
+			Settings.RightClickJumpCamera = true;
 			Settings.ShowTurntableMarkers = true;
 			Settings.EnableTurntableControl = true;
 			Settings.ShowRoadCrossingMarkers = true;

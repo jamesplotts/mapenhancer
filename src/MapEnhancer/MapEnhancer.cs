@@ -36,6 +36,7 @@ using UI.CarInspector;
 using UI.Console.Commands;
 using UI.Map;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace MapEnhancer;
@@ -406,6 +407,37 @@ public class MapEnhancer : MonoBehaviour
 				return false;
 			}
 			return true;
+		}
+	}
+
+	[HarmonyPatch(typeof(MapDrag), "OnPointerClick")]
+	private static class MapDragPointerClickPatch
+	{
+		private static bool Prefix(MapDrag __instance, PointerEventData data)
+		{
+			if (data == null || data.button != PointerEventData.InputButton.Right)
+			{
+				return true;
+			}
+			if (Instance == null || MapState != MapStates.MAPLOADED || !Loader.Settings.RightClickJumpCamera)
+			{
+				return true;
+			}
+			if (__instance._isDragging)
+			{
+				return false;
+			}
+			MapWindow mapWindow = MapWindow.instance;
+			if (mapWindow != null && CameraSelector.shared != null)
+			{
+				Vector2 normalized = __instance.NormalizedMousePosition();
+				if (mapWindow.TryGetGamePointForViewportNormalizedPoint(normalized, out Vector3 point))
+				{
+					Loader.LogDebug($"Right-click map jump to {point}");
+					CameraSelector.shared.JumpToPoint(point, Quaternion.identity, CameraSelector.CameraIdentifier.Strategy);
+				}
+			}
+			return false;
 		}
 	}
 

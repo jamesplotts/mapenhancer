@@ -13,7 +13,7 @@ It isn't Reaper8f's Map Enhancer 2.0.17, which is a separate branch under its ow
 
 All of it is set in the mod's settings window, as in 2.0.0:
 
-- A resizable map window, with wider zoom limits.
+- A resizable map window, with wider zoom limits and right-click to jump the camera to any point on the map.
 - Track colored by type (mainline, branch, industrial, passenger), with unavailable and unreachable track marked, and industry areas shaded.
 - Junction markers on switches, turntable circles you can click to turn the turntable, and road crossing markers.
 - The grade under the pointer, and an optional grade color overlay.
@@ -22,6 +22,8 @@ All of it is set in the mod's settings window, as in 2.0.0:
 
 ## Changes
 
+- **2.3.0**:
+  - Right-click anywhere on the map to jump the camera to that point (loads terrain/track at the destination and keeps your first-person engineer in place if you were in a cab). Can be toggled in settings (Ctrl+F8 -> "Right-Click Map to Jump Camera", on by default).
 - **2.2.0**:
   - Turntables show on the map again: a circle over each pit, as wide as the bridge, with the map's bridge track across it. They were looked for once at startup, before the game builds its turntables, so none were found; now they come from the track itself and are checked each time the map opens.
   - The bridge line turns on the map with the turntable, whether it's turned from the map or by its lever.
