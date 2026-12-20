@@ -22,6 +22,8 @@ All of it is set in the mod's settings window, as in 2.0.0:
 
 ## Changes
 
+- **2.3.1**:
+  - When Map Tabs is active on the map window, automatically shifts Map Enhancer's top overlays (grade tooltip, train tooltip, and top-right map settings panel) down below the tab strip so they don't overlap.
 - **2.3.0**:
   - Right-click anywhere on the map to jump the camera to that point (loads terrain/track at the destination and keeps your first-person engineer in place if you were in a cab). Can be toggled in settings (Ctrl+F8 -> "Right-Click Map to Jump Camera", on by default).
 - **2.2.0**:

@@ -689,6 +689,12 @@ public class MapEnhancer : MonoBehaviour
 
 	private GameObject? _gradeLegendGo;
 
+	private float _lastMapTabsBottom = -1f;
+
+	private readonly Vector3[] _overlayCornersA = new Vector3[4];
+
+	private readonly Vector3[] _overlayCornersB = new Vector3[4];
+
 	private readonly List<MapIcon> _gradeMarkers = new List<MapIcon>();
 
 	private readonly Dictionary<FlarePickable, MapIcon> _ownedFlareIcons = new Dictionary<FlarePickable, MapIcon>();
@@ -896,6 +902,60 @@ public class MapEnhancer : MonoBehaviour
 		return Mathf.Sqrt(num2 * num2 + num3 * num3);
 	}
 
+	private float MeasureMapTabsBottomFromWindowTop()
+	{
+		MapWindow instance = MapWindow.instance;
+		UI.Windows.Window window = ((instance != null) ? instance._window : null);
+		RectTransform rectTransform = ((window != null) ? window.contentRectTransform : null);
+		if (window == null || rectTransform == null)
+		{
+			return 0f;
+		}
+		Transform transform = rectTransform.Find("Map Tabs Bar");
+		if (transform == null || !transform.gameObject.activeInHierarchy)
+		{
+			return 0f;
+		}
+		RectTransform rectTransform2 = transform as RectTransform;
+		RectTransform rectTransform3 = window.transform as RectTransform;
+		if (rectTransform2 == null || rectTransform3 == null)
+		{
+			return 0f;
+		}
+		rectTransform3.GetWorldCorners(_overlayCornersA);
+		rectTransform2.GetWorldCorners(_overlayCornersB);
+		float y = rectTransform3.InverseTransformPoint(_overlayCornersA[1]).y;
+		float y2 = rectTransform3.InverseTransformPoint(_overlayCornersB[0]).y;
+		float num = y - y2;
+		return (num > 1f) ? num : 0f;
+	}
+
+	private void UpdateOverlayTopOffsets(bool force = false)
+	{
+		float num = MeasureMapTabsBottomFromWindowTop();
+		if (!force && Mathf.Abs(num - _lastMapTabsBottom) < 0.5f)
+		{
+			return;
+		}
+		_lastMapTabsBottom = num;
+		float num2 = ((num > 0f) ? Mathf.Max(40f, num + 6f) : 40f);
+		float num3 = num2 + 70f;
+		float inset = ((num > 0f) ? Mathf.Max(27f, num + 4f) : 27f);
+		if (_gradeTooltipRect != null)
+		{
+			_gradeTooltipRect.anchoredPosition = new Vector2(10f, 0f - num2);
+		}
+		if (_trainTooltipRect != null)
+		{
+			_trainTooltipRect.anchoredPosition = new Vector2(10f, 0f - num3);
+		}
+		if (mapSettings != null)
+		{
+			float size = (Settings.ShowAdvancedMapWindowSettings ? 210f : 134f);
+			mapSettings.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, inset, size);
+		}
+	}
+
 	private void CreateGradeTooltip()
 	{
 		if (!(_gradeTooltipGo != null))
@@ -927,6 +987,7 @@ public class MapEnhancer : MonoBehaviour
 			contentSizeFitter2.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 			contentSizeFitter2.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 			_gradeTooltipGo.SetActive(value: false);
+			UpdateOverlayTopOffsets(force: true);
 		}
 	}
 
@@ -961,6 +1022,7 @@ public class MapEnhancer : MonoBehaviour
 			contentSizeFitter2.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 			contentSizeFitter2.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 			_trainTooltipGo.SetActive(value: false);
+			UpdateOverlayTopOffsets(force: true);
 		}
 	}
 
@@ -2552,6 +2614,7 @@ public class MapEnhancer : MonoBehaviour
 			}
 			RefreshOverlayDropdown();
 			UpdateGradeLegendColors();
+			UpdateOverlayTopOffsets(force: true);
 			return;
 		}
 		if (_gradeLegendGo != null)
@@ -2803,6 +2866,7 @@ public class MapEnhancer : MonoBehaviour
 		float size = (Settings.ShowAdvancedMapWindowSettings ? 210f : 134f);
 		mapSettings.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Top, 27f, size);
 		mapSettings.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Right, 4f, 145f);
+		UpdateOverlayTopOffsets(force: true);
 		gameObject.AddComponent<GraphicRaycaster>();
 		UIPanel.Create(mapSettings, UIBuilderAssets.Shared, (UIPanelBuilder builder) =>
 		{
@@ -4234,6 +4298,10 @@ public class MapEnhancer : MonoBehaviour
 			}
 		}
 		MapWindow instance = MapWindow.instance;
+		if (instance._window != null && instance._window.IsShown)
+		{
+			UpdateOverlayTopOffsets();
+		}
 		MapDrag mapDrag = MapWindow.instance.mapDrag;
 		if (mapDrag._isDragging)
 		{
