@@ -13,7 +13,7 @@ It isn't Reaper8f's Map Enhancer 2.0.17, which is a separate branch under its ow
 
 All of it is set in the mod's settings window, as in 2.0.0:
 
-- A resizable map window, with wider zoom limits and right-click to jump the camera to any point on the map.
+- A resizable map window, with wider zoom limits, right-click to jump the camera, and Ctrl+left-click to center the map on any point.
 - Track colored by type (mainline, branch, industrial, passenger), with unavailable and unreachable track marked, and industry areas shaded.
 - Junction markers on switches, turntable circles you can click to turn the turntable, and road crossing markers.
 - The grade under the pointer, and an optional grade color overlay.
@@ -22,6 +22,8 @@ All of it is set in the mod's settings window, as in 2.0.0:
 
 ## Changes
 
+- **2.4.0**:
+  - Ctrl+left-click anywhere on the map to center the map display on the clicked coordinate (clears follow target and zoom inertia; passes through normally when picking track waypoints). Can be toggled in settings (Ctrl+F8 -> "Ctrl+Left-Click Map to Center", on by default).
 - **2.3.1**:
   - When Map Tabs is active on the map window, automatically shifts Map Enhancer's top overlays (grade tooltip, train tooltip, and top-right map settings panel) down below the tab strip so they don't overlap.
 - **2.3.0**:

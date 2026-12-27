@@ -35,6 +35,8 @@ public static class Loader
 
 		public bool RightClickJumpCamera = true;
 
+		public bool CtrlClickCenterMap = true;
+
 		public float FlareScale = 0.6f;
 
 		public float JunctionMarkerScale = 0.6f;
@@ -249,6 +251,15 @@ public static class Loader
 				if (Settings.RightClickJumpCamera != rightClickJump)
 				{
 					Settings.RightClickJumpCamera = rightClickJump;
+					flag = true;
+				}
+			}
+			using (new GUILayout.HorizontalScope())
+			{
+				bool ctrlClickCenter = GUILayout.Toggle(Settings.CtrlClickCenterMap, "Ctrl+Left-Click Map to Center");
+				if (Settings.CtrlClickCenterMap != ctrlClickCenter)
+				{
+					Settings.CtrlClickCenterMap = ctrlClickCenter;
 					flag = true;
 				}
 			}
@@ -756,6 +767,7 @@ public static class Loader
 			};
 			Settings.DoubleClick = false;
 			Settings.RightClickJumpCamera = true;
+			Settings.CtrlClickCenterMap = true;
 			Settings.ShowTurntableMarkers = true;
 			Settings.EnableTurntableControl = true;
 			Settings.ShowRoadCrossingMarkers = true;

@@ -415,11 +415,35 @@ public class MapEnhancer : MonoBehaviour
 	{
 		private static bool Prefix(MapDrag __instance, PointerEventData data)
 		{
-			if (data == null || data.button != PointerEventData.InputButton.Right)
+			if (data == null || Instance == null || MapState != MapStates.MAPLOADED)
 			{
 				return true;
 			}
-			if (Instance == null || MapState != MapStates.MAPLOADED || !Loader.Settings.RightClickJumpCamera)
+			if (data.button == PointerEventData.InputButton.Left && GameInput.IsControlDown && Loader.Settings.CtrlClickCenterMap)
+			{
+				TrackLocationPicker shared = TrackLocationPicker.Shared;
+				if (shared != null && shared.IsPicking)
+				{
+					return true;
+				}
+				if (__instance._isDragging)
+				{
+					return false;
+				}
+				MapWindow mapWindow = MapWindow.instance;
+				if (mapWindow != null && mapWindow.mapBuilder != null && mapWindow.mapBuilder.mapCamera != null)
+				{
+					Vector2 normalized = __instance.NormalizedMousePosition();
+					Vector3 origin = mapWindow.mapBuilder.mapCamera.ViewportPointToRay(new Vector3(normalized.x, normalized.y, 0f)).origin;
+					Vector3 gamePoint = WorldTransformer.WorldToGame(origin);
+					Instance.mapCameraTarget = null;
+					mapWindow._zoomVelocity = 0f;
+					mapWindow.mapBuilder.SetMapCenter(gamePoint);
+					Loader.LogDebug($"Ctrl+left-click map center to {gamePoint}");
+				}
+				return false;
+			}
+			if (data.button != PointerEventData.InputButton.Right || !Loader.Settings.RightClickJumpCamera)
 			{
 				return true;
 			}
@@ -427,11 +451,11 @@ public class MapEnhancer : MonoBehaviour
 			{
 				return false;
 			}
-			MapWindow mapWindow = MapWindow.instance;
-			if (mapWindow != null && CameraSelector.shared != null)
+			MapWindow mapWindow2 = MapWindow.instance;
+			if (mapWindow2 != null && CameraSelector.shared != null)
 			{
-				Vector2 normalized = __instance.NormalizedMousePosition();
-				if (mapWindow.TryGetGamePointForViewportNormalizedPoint(normalized, out Vector3 point))
+				Vector2 normalized2 = __instance.NormalizedMousePosition();
+				if (mapWindow2.TryGetGamePointForViewportNormalizedPoint(normalized2, out Vector3 point))
 				{
 					Loader.LogDebug($"Right-click map jump to {point}");
 					CameraSelector.shared.JumpToPoint(point, Quaternion.identity, CameraSelector.CameraIdentifier.Strategy);
